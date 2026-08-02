@@ -1,6 +1,7 @@
 # Proto observatoire — exposition côtière (La Réunion)
 
-**Dépôt :** https://github.com/PierreKopa/proto-observatoire-littoral-reunion
+**Dépôt :** https://github.com/PierreKopa/proto-observatoire-littoral-reunion  
+**Carte en ligne :** https://pierrekopa.github.io/proto-observatoire-littoral-reunion/
 
 Prototype pédagogique d’initiation à la géomatique, aligné sur le poste CNRS
 [UAR3365-SANVIA-001](https://emploi.cnrs.fr/Offres/CDD/UAR3365-SANVIA-001/Default.aspx)
