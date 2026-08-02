@@ -1,0 +1,41 @@
+{
+  "projection_travail": "EPSG:2975",
+  "shoreline_km": 265.87,
+  "n_communes": 24,
+  "buffer_m_default": 100,
+  "exposure_100m_total_ha": 2459.07,
+  "n_erosion_polygons_negative": 259,
+  "top_communes_100m": [
+    {
+      "code_insee": "97417",
+      "nom": "Saint-Philippe",
+      "area_ha": 256.1964609988975,
+      "pct_commune": 1.66
+    },
+    {
+      "code_insee": "97415",
+      "nom": "Saint-Paul",
+      "area_ha": 251.73589620543885,
+      "pct_commune": 1.05
+    },
+    {
+      "code_insee": "97419",
+      "nom": "Sainte-Rose",
+      "area_ha": 251.01693151463428,
+      "pct_commune": 1.41
+    },
+    {
+      "code_insee": "97416",
+      "nom": "Saint-Pierre",
+      "area_ha": 187.50529695605564,
+      "pct_commune": 1.95
+    },
+    {
+      "code_insee": "97413",
+      "nom": "Saint-Leu",
+      "area_ha": 177.28751644095956,
+      "pct_commune": 1.5
+    }
+  ],
+  "disclaimer": "Prototype pédagogique. Le buffer est bilatéral (terre+mer) puis intersecté avec les communes ; ce n'est pas un modèle de submersion."
+}

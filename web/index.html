@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proto observatoire — exposition côtière Réunion</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5c6b7a;
+      --sea: #0b6e7a;
+      --sand: #f3efe6;
+      --alert: #c45c26;
+      --line: #d5dde5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      color: var(--ink);
+      background: linear-gradient(165deg, #e8f1f3 0%, var(--sand) 45%, #efe8dc 100%);
+      min-height: 100vh;
+    }
+    header {
+      padding: 1.25rem 1.5rem 0.75rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header p.eyebrow {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sea);
+    }
+    h1 {
+      margin: 0.35rem 0 0.4rem;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    .lead {
+      margin: 0;
+      max-width: 42rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem 2rem;
+    }
+    @media (max-width: 800px) {
+      main { grid-template-columns: 1fr; }
+    }
+    aside {
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.85rem;
+    }
+    .panel {
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--line);
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .panel h2 {
+      margin: 0 0 0.6rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sea);
+      font-weight: 600;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0.35rem 0;
+      cursor: pointer;
+    }
+    #stats-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    #map {
+      height: min(72vh, 640px);
+      min-height: 420px;
+      border: 1px solid var(--line);
+      box-shadow: 0 12px 40px rgba(26, 35, 50, 0.08);
+    }
+    .disclaimer {
+      margin-top: 0.75rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .legend-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 0.35rem;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Prototype pédagogique · PostGIS / QGIS / Web map</p>
+    <h1>Exposition côtière simplifiée — La Réunion</h1>
+    <p class="lead">
+      Buffer autour du trait de côte (GéoLittoral) croisé avec les communes :
+      un indicateur d’initiation, pas un modèle de submersion.
+    </p>
+  </header>
+  <main>
+    <aside>
+      <div class="panel">
+        <h2>Couches</h2>
+        <label><input type="checkbox" id="lyr-communes" checked /> Communes</label>
+        <label><input type="checkbox" id="lyr-shoreline" checked /> Trait de côte</label>
+        <label><input type="checkbox" id="lyr-exposure" checked /> Exposition 100&nbsp;m</label>
+        <label><input type="checkbox" id="lyr-erosion" checked /> Érosion (taux&nbsp;&lt;&nbsp;0)</label>
+      </div>
+      <div class="panel">
+        <h2>Chiffres clés</h2>
+        <ul id="stats-list"><li>Chargement…</li></ul>
+      </div>
+      <div class="panel">
+        <h2>Légende</h2>
+        <div><span class="legend-swatch" style="background:#0b6e7a"></span>Trait de côte</div>
+        <div><span class="legend-swatch" style="background:#c45c26;opacity:.55"></span>Buffer 100 m ∩ commune</div>
+        <div><span class="legend-swatch" style="background:#8b1e3f;opacity:.5"></span>Zones taux négatif</div>
+      </div>
+      <p class="disclaimer" id="disclaimer"></p>
+    </aside>
+    <div id="map" role="application" aria-label="Carte de l'exposition côtière"></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map("map", { zoomControl: true }).setView([-21.12, 55.53], 10);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution: "&copy; OpenStreetMap &copy; CARTO",
+      maxZoom: 18,
+    }).addTo(map);
+
+    const layers = {};
+
+    function styleCommunes() {
+      return { color: "#94a3b0", weight: 1, fillColor: "#f8fafc", fillOpacity: 0.25 };
+    }
+    function styleShoreline() {
+      return { color: "#0b6e7a", weight: 2.2, opacity: 0.95 };
+    }
+    function styleExposure(f) {
+      const pct = f.properties.pct_commune || 0;
+      const t = Math.min(1, pct / 8);
+      return {
+        color: "#9a3412",
+        weight: 0.8,
+        fillColor: "#c45c26",
+        fillOpacity: 0.25 + t * 0.45,
+      };
+    }
+    function styleErosion() {
+      return { color: "#8b1e3f", weight: 0.5, fillColor: "#8b1e3f", fillOpacity: 0.45 };
+    }
+
+    function bindExposure(feature, layer) {
+      const p = feature.properties;
+      layer.bindPopup(
+        `<strong>${p.nom}</strong><br/>` +
+        `${Number(p.area_ha).toFixed(1)} ha exposés (buffer ${p.buffer_m} m)<br/>` +
+        `${p.pct_commune}&nbsp;% de la commune`
+      );
+    }
+
+    async function load() {
+      const [communes, shoreline, exposure, erosion, stats] = await Promise.all([
+        fetch("data/communes.geojson").then((r) => r.json()),
+        fetch("data/shoreline.geojson").then((r) => r.json()),
+        fetch("data/exposure_100m.geojson").then((r) => r.json()),
+        fetch("data/erosion_negative.geojson").then((r) => r.json()),
+        fetch("data/stats.json").then((r) => r.json()),
+      ]);
+
+      layers.communes = L.geoJSON(communes, { style: styleCommunes });
+      layers.shoreline = L.geoJSON(shoreline, { style: styleShoreline });
+      layers.exposure = L.geoJSON(exposure, { style: styleExposure, onEachFeature: bindExposure });
+      layers.erosion = L.geoJSON(erosion, { style: styleErosion });
+
+      layers.communes.addTo(map);
+      layers.exposure.addTo(map);
+      layers.erosion.addTo(map);
+      layers.shoreline.addTo(map);
+
+      map.fitBounds(layers.shoreline.getBounds(), { padding: [24, 24] });
+
+      const ul = document.getElementById("stats-list");
+      ul.innerHTML = `
+        <li>Trait de côte : <strong>${stats.shoreline_km} km</strong></li>
+        <li>Exposition 100 m : <strong>${stats.exposure_100m_total_ha} ha</strong></li>
+        <li>Polygones érosion (taux&nbsp;&lt;&nbsp;0) : <strong>${stats.n_erosion_polygons_negative}</strong></li>
+      `;
+      document.getElementById("disclaimer").textContent = stats.disclaimer;
+
+      const toggles = [
+        ["lyr-communes", "communes"],
+        ["lyr-shoreline", "shoreline"],
+        ["lyr-exposure", "exposure"],
+        ["lyr-erosion", "erosion"],
+      ];
+      toggles.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("change", (e) => {
+          if (e.target.checked) map.addLayer(layers[key]);
+          else map.removeLayer(layers[key]);
+        });
+      });
+    }
+
+    load().catch((err) => {
+      document.getElementById("stats-list").innerHTML =
+        `<li style="color:#8b1e3f">Erreur de chargement — lancez d'abord <code>scripts/compute_indicator.py</code></li>`;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
