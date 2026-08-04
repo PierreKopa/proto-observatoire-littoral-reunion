@@ -1,8 +1,223 @@
 {
-  "updated_at": "2026-08-04T14:21:10",
-  "stamp": "20260804_142110",
-  "file": "carte_qgis_20260804_142110.png",
-  "bytes": 1115904,
-  "md5_12": "a0ea7e360d83",
-  "changed": true
+  "updated_at": "2026-08-04T14:29:46",
+  "stamp": "20260804_142946",
+  "file": "carte_qgis_20260804_142946.png",
+  "bytes": 1021476,
+  "md5_12": "ea96e803d3d9",
+  "changed": true,
+  "project": {
+    "title": null,
+    "path": null,
+    "crs": "EPSG:4326"
+  },
+  "map": {
+    "crs": "EPSG:4326",
+    "scale": 26575.15,
+    "rotation_deg": 0.0,
+    "canvas_size_px": {
+      "width": 991,
+      "height": 647
+    },
+    "extent": {
+      "xmin": 55.24239,
+      "ymin": -21.231282,
+      "xmax": 55.351922,
+      "ymax": -21.159848,
+      "width": 0.109532,
+      "height": 0.071434,
+      "center": {
+        "x": 55.297156,
+        "y": -21.195565
+      }
+    },
+    "extent_wgs84": {
+      "xmin": 55.24239,
+      "ymin": -21.231282,
+      "xmax": 55.351922,
+      "ymax": -21.159848,
+      "width": 0.109532,
+      "height": 0.071434,
+      "center": {
+        "x": 55.297156,
+        "y": -21.195565
+      }
+    },
+    "bbox_wgs84": [
+      55.24239,
+      -21.231282,
+      55.351922,
+      -21.159848
+    ]
+  },
+  "layers_visible_count": 5,
+  "layers_total_count": 6,
+  "render_order_top_to_bottom": [
+    "Photographies aériennes",
+    "exposure_200m",
+    "exposure_100m",
+    "erosion_negative",
+    "communes"
+  ],
+  "layers": [
+    {
+      "id": "_0600f82a_603f_4946_8bbe_b4e44c8b0abf",
+      "name": "Photographies aériennes",
+      "visible": true,
+      "type": "Raster",
+      "crs": "EPSG:3857",
+      "source": "contextualWMSLegend=0&crs=EPSG:3857&dpiMode=7&featureCount=10&format=image/jpeg&layers=ORTHOIMAGERY.ORTHOPHOTOS&styles=normal&tileMatrixSet=PM_0_19&tilePixelRatio=0&url=https://data.geopf.fr/wmts?SERVICE%3DWMTS%26REQUEST%3DGetCapabilities",
+      "extent": {
+        "xmin": -20037508.342789,
+        "ymin": -15538711.096309,
+        "xmax": 20037508.342789,
+        "ymax": 15538711.096309,
+        "width": 40075016.685578,
+        "height": 31077422.192618,
+        "center": {
+          "x": 0.0,
+          "y": 0.0
+        }
+      }
+    },
+    {
+      "id": "communes_0b352570_1c20_47db_9d93_4f106109cf1e",
+      "name": "communes",
+      "visible": true,
+      "type": "Vector",
+      "crs": "EPSG:4326",
+      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/communes.geojson|geometrytype=MultiPolygon|uniqueGeometryType=yes",
+      "feature_count": 24,
+      "geometry": "Polygon",
+      "fields": [
+        "code_insee",
+        "nom"
+      ],
+      "extent": {
+        "xmin": 55.21655,
+        "ymin": -21.389631,
+        "xmax": 55.836614,
+        "ymax": -20.871841,
+        "width": 0.620064,
+        "height": 0.51779,
+        "center": {
+          "x": 55.526582,
+          "y": -21.130736
+        }
+      }
+    },
+    {
+      "id": "erosion_negative_6ee76d46_178a_47ae_99d7_2d3594e17b75",
+      "name": "erosion_negative",
+      "visible": true,
+      "type": "Vector",
+      "crs": "EPSG:4326",
+      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/erosion_negative.geojson",
+      "feature_count": 259,
+      "geometry": "Polygon",
+      "fields": [
+        "taux",
+        "duree",
+        "area_ha"
+      ],
+      "extent": {
+        "xmin": 55.215608,
+        "ymin": -21.386937,
+        "xmax": 55.814726,
+        "ymax": -20.882227,
+        "width": 0.599119,
+        "height": 0.50471,
+        "center": {
+          "x": 55.515167,
+          "y": -21.134582
+        }
+      }
+    },
+    {
+      "id": "exposure_100m_def494f4_389f_4931_ac4d_7bb821552fb7",
+      "name": "exposure_100m",
+      "visible": true,
+      "type": "Vector",
+      "crs": "EPSG:4326",
+      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/exposure_100m.geojson|geometrytype=MultiPolygon|uniqueGeometryType=yes",
+      "feature_count": 19,
+      "geometry": "Polygon",
+      "fields": [
+        "code_insee",
+        "nom",
+        "buffer_m",
+        "area_ha",
+        "pct_commune"
+      ],
+      "extent": {
+        "xmin": 55.21655,
+        "ymin": -21.389631,
+        "xmax": 55.836614,
+        "ymax": -20.871865,
+        "width": 0.620064,
+        "height": 0.517766,
+        "center": {
+          "x": 55.526582,
+          "y": -21.130748
+        }
+      }
+    },
+    {
+      "id": "exposure_200m_ce783550_1ebe_40c3_a76e_a1e16171f15d",
+      "name": "exposure_200m",
+      "visible": true,
+      "type": "Vector",
+      "crs": "EPSG:4326",
+      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/exposure_200m.geojson|geometrytype=MultiPolygon|uniqueGeometryType=yes",
+      "feature_count": 19,
+      "geometry": "Polygon",
+      "fields": [
+        "code_insee",
+        "nom",
+        "buffer_m",
+        "area_ha",
+        "pct_commune"
+      ],
+      "extent": {
+        "xmin": 55.21655,
+        "ymin": -21.389631,
+        "xmax": 55.836614,
+        "ymax": -20.871865,
+        "width": 0.620064,
+        "height": 0.517766,
+        "center": {
+          "x": 55.526582,
+          "y": -21.130748
+        }
+      }
+    },
+    {
+      "id": "shoreline_2a3e4356_965a_4156_acde_4c5dddfb801f",
+      "name": "shoreline",
+      "visible": false,
+      "type": "Vector",
+      "crs": "EPSG:4326",
+      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/shoreline.geojson",
+      "feature_count": 209,
+      "geometry": "Line",
+      "fields": [
+        "geom_macro",
+        "cat_geol",
+        "long_m"
+      ],
+      "extent": {
+        "xmin": 55.216522,
+        "ymin": -21.389708,
+        "xmax": 55.836759,
+        "ymax": -20.871745,
+        "width": 0.620237,
+        "height": 0.517963,
+        "center": {
+          "x": 55.52664,
+          "y": -21.130727
+        }
+      }
+    }
+  ],
+  "script": "qgis/scripts/export_map_to_github.py",
+  "disclaimer": "Métadonnées de capture QGIS (vue canvas). Prototype pédagogique — pas un livrable scientifique."
 }
