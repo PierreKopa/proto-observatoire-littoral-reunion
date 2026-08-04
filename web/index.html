@@ -45,6 +45,17 @@
       font-size: 0.85rem;
       color: var(--muted);
     }
+    .meta-json {
+      margin: 0 0 1rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.72);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
     .shot {
       width: 100%;
       height: auto;
@@ -77,10 +88,13 @@
     <h1>Export QGIS via script Python</h1>
     <p class="meta" id="meta">Chargement…</p>
     <img id="qgis-shot" class="shot" alt="Dernier export QGIS — La Réunion" />
+    <pre class="meta-json" id="meta-details" hidden></pre>
     <p class="links">
       <a id="github-link" href="https://github.com/PierreKopa/proto-observatoire-littoral-reunion" target="_blank" rel="noopener">Dépôt GitHub</a>
       ·
       <a id="raw-link" href="#" target="_blank" rel="noopener">Image PNG</a>
+      ·
+      <a id="json-link" href="#" target="_blank" rel="noopener">Métadonnées JSON</a>
     </p>
     <p class="error" id="error" hidden></p>
   </div>
@@ -96,27 +110,43 @@
     async function load() {
       const img = document.getElementById("qgis-shot");
       const meta = document.getElementById("meta");
+      const details = document.getElementById("meta-details");
       const rawLink = document.getElementById("raw-link");
+      const jsonLink = document.getElementById("json-link");
       const err = document.getElementById("error");
 
       let stamp = Date.now();
+      let data = null;
       try {
         const res = await fetch(`${QGIS_META}?t=${Date.now()}`);
         if (res.ok) {
-          const data = await res.json();
+          data = await res.json();
           stamp = data.updated_at || data.stamp || stamp;
-          meta.textContent = data.updated_at
-            ? `Dernière mise à jour : ${data.updated_at} · ${data.file || "latest.png"}`
-            : "Dernier export publié depuis QGIS.";
-        } else {
-          meta.textContent = "Dernier export publié depuis QGIS.";
         }
       } catch {
+        /* ignore */
+      }
+
+      if (data && data.map) {
+        const visible = (data.layers || []).filter((L) => L.visible).map((L) => L.name);
+        meta.textContent =
+          `Dernière mise à jour : ${data.updated_at || "—"} · ` +
+          `CRS ${data.map.crs || "—"} · échelle 1:${data.map.scale || "—"} · ` +
+          `${data.layers_visible_count || 0} couche(s) visible(s)`;
+        details.hidden = false;
+        details.textContent = [
+          `bbox WGS84 : ${(data.map.bbox_wgs84 || []).join(", ")}`,
+          `centre     : ${data.map.extent_wgs84?.center?.x}, ${data.map.extent_wgs84?.center?.y}`,
+          `calques    : ${visible.join(", ") || "—"}`,
+          `fichier    : ${data.file || "latest.png"}`,
+        ].join("\n");
+      } else {
         meta.textContent = "Dernier export publié depuis QGIS.";
       }
 
       const url = `${QGIS_IMG}?t=${encodeURIComponent(stamp)}`;
       rawLink.href = url;
+      jsonLink.href = `${QGIS_META}?t=${encodeURIComponent(stamp)}`;
       document.getElementById("github-link").href = QGIS_REPO;
 
       img.onload = () => { err.hidden = true; };

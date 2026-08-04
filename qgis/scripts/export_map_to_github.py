@@ -5,9 +5,9 @@
 #   2. Console Python → Éditeur → ouvrir ce fichier → exécuter
 #
 # Effet :
-#   - qgis/exports/carte_qgis_YYYYMMDD_HHMMSS.png  (nouveau fichier à chaque fois)
-#   - qgis/exports/latest.png                       (écrasé à chaque fois)
-#   - qgis/exports/latest.json                      (horodatage anti-cache)
+#   - qgis/exports/carte_qgis_YYYYMMDD_HHMMSS.png
+#   - qgis/exports/carte_qgis_YYYYMMDD_HHMMSS.json  (métadonnées de la capture)
+#   - qgis/exports/latest.png / latest.json         (écrasés à chaque fois)
 #   - git commit + push
 
 from __future__ import annotations
@@ -18,7 +18,13 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-from qgis.core import QgsMapRendererParallelJob
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
+    QgsMapRendererParallelJob,
+    QgsProject,
+    QgsWkbTypes,
+)
 from qgis.PyQt.QtCore import QSize
 from qgis.PyQt.QtGui import QColor, QImage, QPainter
 from qgis.utils import iface
@@ -49,6 +55,125 @@ def file_md5(path: Path) -> str:
     return hashlib.md5(path.read_bytes()).hexdigest()[:12]
 
 
+def extent_dict(extent) -> dict:
+    return {
+        "xmin": round(extent.xMinimum(), 6),
+        "ymin": round(extent.yMinimum(), 6),
+        "xmax": round(extent.xMaximum(), 6),
+        "ymax": round(extent.yMaximum(), 6),
+        "width": round(extent.width(), 6),
+        "height": round(extent.height(), 6),
+        "center": {
+            "x": round(extent.center().x(), 6),
+            "y": round(extent.center().y(), 6),
+        },
+    }
+
+
+def transform_extent(extent, src_crs, dst_crs):
+    if src_crs == dst_crs:
+        return extent
+    xform = QgsCoordinateTransform(src_crs, dst_crs, QgsProject.instance())
+    return xform.transformBoundingBox(extent)
+
+
+def layer_info(layer, visible: bool) -> dict:
+    info = {
+        "id": layer.id(),
+        "name": layer.name(),
+        "visible": visible,
+        "type": layer.type().name if hasattr(layer.type(), "name") else str(layer.type()),
+        "crs": layer.crs().authid() if layer.crs().isValid() else None,
+        "source": layer.source()[:300] if layer.source() else None,
+    }
+    # Vecteur
+    if hasattr(layer, "featureCount"):
+        try:
+            info["feature_count"] = int(layer.featureCount())
+        except Exception:
+            info["feature_count"] = None
+    if hasattr(layer, "geometryType"):
+        try:
+            info["geometry"] = QgsWkbTypes.geometryDisplayString(layer.geometryType())
+        except Exception:
+            pass
+    if hasattr(layer, "fields"):
+        try:
+            info["fields"] = [f.name() for f in layer.fields()][:40]
+        except Exception:
+            pass
+    # Étendue de la couche
+    try:
+        le = layer.extent()
+        if not le.isEmpty():
+            info["extent"] = extent_dict(le)
+    except Exception:
+        pass
+    return info
+
+
+def collect_capture_metadata(stamp: str, out_path: Path, png_md5: str, changed: bool) -> dict:
+    canvas = iface.mapCanvas()
+    project = QgsProject.instance()
+    map_crs = canvas.mapSettings().destinationCrs()
+    if not map_crs.isValid():
+        map_crs = project.crs()
+
+    extent = canvas.extent()
+    wgs84 = QgsCoordinateReferenceSystem("EPSG:4326")
+    extent_wgs84 = transform_extent(extent, map_crs, wgs84)
+
+    root = project.layerTreeRoot()
+    layers = []
+    for layer in project.mapLayers().values():
+        node = root.findLayer(layer.id())
+        visible = bool(node.isVisible()) if node is not None else layer in canvas.layers()
+        layers.append(layer_info(layer, visible))
+
+    # Ordre d'affichage (bas → haut côté canvas = reverse souvent)
+    render_order = [lyr.name() for lyr in canvas.layers()]
+
+    return {
+        "updated_at": datetime.now().isoformat(timespec="seconds"),
+        "stamp": stamp,
+        "file": out_path.name,
+        "bytes": out_path.stat().st_size,
+        "md5_12": png_md5,
+        "changed": changed,
+        "project": {
+            "title": project.title() or Path(project.fileName()).stem or None,
+            "path": project.fileName() or None,
+            "crs": project.crs().authid() if project.crs().isValid() else None,
+        },
+        "map": {
+            "crs": map_crs.authid() if map_crs.isValid() else None,
+            "scale": round(canvas.scale(), 2),
+            "rotation_deg": round(canvas.rotation(), 3),
+            "canvas_size_px": {
+                "width": canvas.width(),
+                "height": canvas.height(),
+            },
+            "extent": extent_dict(extent),
+            "extent_wgs84": extent_dict(extent_wgs84),
+            "bbox_wgs84": [
+                round(extent_wgs84.xMinimum(), 6),
+                round(extent_wgs84.yMinimum(), 6),
+                round(extent_wgs84.xMaximum(), 6),
+                round(extent_wgs84.yMaximum(), 6),
+            ],
+        },
+        "layers_visible_count": sum(1 for L in layers if L["visible"]),
+        "layers_total_count": len(layers),
+        "render_order_top_to_bottom": list(reversed(render_order)),
+        "layers": layers,
+        "script": "qgis/scripts/export_map_to_github.py",
+        "disclaimer": (
+            "Métadonnées de capture QGIS (vue canvas). "
+            "Prototype pédagogique — pas un livrable scientifique."
+        ),
+    }
+
+
 def render_canvas_to_png(path: Path) -> None:
     """Rendu propre de la carte visible (plus fiable que saveAsImage seul)."""
     canvas = iface.mapCanvas()
@@ -65,12 +190,10 @@ def render_canvas_to_png(path: Path) -> None:
 
     image = job.renderedImage()
     if image.isNull():
-        # Repli
         print("Rendu parallèle vide — repli sur saveAsImage().")
         canvas.saveAsImage(str(path))
         return
 
-    # Peindre sur fond blanc pour éviter PNG “fantômes”
     out = QImage(image.size(), QImage.Format_ARGB32_Premultiplied)
     out.fill(QColor(255, 255, 255))
     painter = QPainter(out)
@@ -88,6 +211,7 @@ def main() -> None:
     EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     out_path = EXPORTS_DIR / f"carte_qgis_{stamp}.png"
+    meta_stamp_path = EXPORTS_DIR / f"carte_qgis_{stamp}.json"
     latest_path = EXPORTS_DIR / "latest.png"
     meta_path = EXPORTS_DIR / "latest.json"
 
@@ -97,24 +221,32 @@ def main() -> None:
     if not out_path.exists() or out_path.stat().st_size == 0:
         raise RuntimeError("Échec de l'export image (fichier vide ou absent).")
 
-    # Écrasement forcé de latest.png
     if latest_path.exists():
         latest_path.unlink()
     latest_path.write_bytes(out_path.read_bytes())
 
     new_md5 = file_md5(latest_path)
-    meta = {
-        "updated_at": datetime.now().isoformat(timespec="seconds"),
-        "stamp": stamp,
-        "file": out_path.name,
-        "bytes": latest_path.stat().st_size,
-        "md5_12": new_md5,
-        "changed": old_md5 != new_md5,
-    }
-    meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    meta = collect_capture_metadata(
+        stamp=stamp,
+        out_path=out_path,
+        png_md5=new_md5,
+        changed=old_md5 != new_md5,
+    )
+    payload = json.dumps(meta, ensure_ascii=False, indent=2)
+    meta_path.write_text(payload, encoding="utf-8")
+    meta_stamp_path.write_text(payload, encoding="utf-8")
 
     print(f"Export OK → {out_path}")
-    print(f"latest    → {latest_path} ({meta['bytes']} octets, md5={new_md5})")
+    print(f"Meta       → {meta_path}")
+    print(f"           → {meta_stamp_path}")
+    print(
+        f"Vue CRS={meta['map']['crs']} scale=1:{meta['map']['scale']} "
+        f"bbox_wgs84={meta['map']['bbox_wgs84']}"
+    )
+    print(
+        f"Couches visibles : {meta['layers_visible_count']}/{meta['layers_total_count']} "
+        f"→ {[L['name'] for L in meta['layers'] if L['visible']]}"
+    )
     if old_md5 == new_md5:
         print(
             "ATTENTION : latest.png a le même contenu que l'ancien "
@@ -135,6 +267,7 @@ def main() -> None:
             "qgis/exports/latest.png",
             "qgis/exports/latest.json",
             f"qgis/exports/{out_path.name}",
+            f"qgis/exports/{meta_stamp_path.name}",
         ]
     )
 
@@ -153,15 +286,14 @@ def main() -> None:
     run_git(["commit", "-m", f"Publier capture QGIS ({stamp})."])
     run_git(["push", "origin", "HEAD"])
 
-    # URL avec anti-cache : raw.githubusercontent cache très fort sans query string
     print("Publié sur GitHub.")
     print(
-        "Voir l'image (anti-cache) :\n"
+        "Image :\n"
         f"https://raw.githubusercontent.com/PierreKopa/proto-observatoire-littoral-reunion/main/qgis/exports/latest.png?t={stamp}"
     )
     print(
-        "Ou via GitHub (souvent plus à jour) :\n"
-        "https://github.com/PierreKopa/proto-observatoire-littoral-reunion/blob/main/qgis/exports/latest.png"
+        "Métadonnées :\n"
+        "https://raw.githubusercontent.com/PierreKopa/proto-observatoire-littoral-reunion/main/qgis/exports/latest.json"
     )
 
 

@@ -9,4 +9,4 @@ __pycache__/
 qgis/exports/*
 !qgis/exports/.gitkeep
 !qgis/exports/*.png
-!qgis/exports/latest.json
+!qgis/exports/*.json
