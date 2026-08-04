@@ -37,5 +37,5 @@
       "pct_commune": 1.5
     }
   ],
-  "disclaimer": "Prototype pédagogique. Le buffer est bilatéral (terre+mer) puis intersecté avec les communes ; ce n'est pas un modèle de submersion."
+  "notes": "Buffer bilatéral (terre+mer) intersecté avec les communes ; pas un modèle de submersion."
 }

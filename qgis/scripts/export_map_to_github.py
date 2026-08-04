@@ -167,10 +167,7 @@ def collect_capture_metadata(stamp: str, out_path: Path, png_md5: str, changed: 
         "render_order_top_to_bottom": list(reversed(render_order)),
         "layers": layers,
         "script": "qgis/scripts/export_map_to_github.py",
-        "disclaimer": (
-            "Métadonnées de capture QGIS (vue canvas). "
-            "Prototype pédagogique — pas un livrable scientifique."
-        ),
+        "notes": "Métadonnées de la vue canvas QGIS au moment de l'export.",
     }
 
 

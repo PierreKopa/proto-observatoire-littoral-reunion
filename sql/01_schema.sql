@@ -1,4 +1,4 @@
--- Schéma BDD support (aligné offre CNRS / Web-SIG)
+-- Schéma BDD spatial (PostGIS)
 CREATE EXTENSION IF NOT EXISTS postgis;
 
 CREATE SCHEMA IF NOT EXISTS raw;

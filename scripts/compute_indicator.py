@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
-Pipeline prototype — indicateur d'exposition côtière (La Réunion).
+Pipeline — indicateur d'exposition côtière (La Réunion).
 
-Étapes :
 1. Charger trait de côte (GéoLittoral) + communes 974
 2. Buffer 50 / 100 / 200 m autour du trait de côte
 3. Intersection communes → surface exposée (ha, % commune)
-4. Extraire zones d'érosion (taux < 0) pour la carte
-5. Exporter GeoJSON (WGS84) pour Leaflet + CSV synthèse
+4. Extraire zones d'érosion (taux < 0)
+5. Exporter GeoJSON (WGS84) + CSV
 """
 
 from __future__ import annotations
@@ -154,9 +153,9 @@ def main() -> None:
         "exposure_100m_total_ha": round(float(exposure_100.area_ha.sum()), 2),
         "n_erosion_polygons_negative": int(len(hot)),
         "top_communes_100m": summary.head(5).to_dict(orient="records"),
-        "disclaimer": (
-            "Prototype pédagogique. Le buffer est bilatéral (terre+mer) puis "
-            "intersecté avec les communes ; ce n'est pas un modèle de submersion."
+        "notes": (
+            "Buffer bilatéral (terre+mer) intersecté avec les communes ; "
+            "pas un modèle de submersion."
         ),
     }
     (PROCESSED / "stats.json").write_text(

@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """
-Mini-service Web mapping — exposition côtière Réunion.
-
-Expose les couches GeoJSON et un calcul d'indicateur à la demande.
-Démo pédagogique d'« infrastructure support au Web mapping » (API + données spatiales).
+API locale — couches GeoJSON + indicateur d'exposition côtière.
 
 Lancer :
   python3 -m pip install -r requirements.txt
@@ -39,11 +36,8 @@ LAYER_FILES = {
 }
 
 app = FastAPI(
-    title="Proto Observatoire Littoral — API",
-    description=(
-        "Service local d'initiation : couches GeoJSON + indicateur d'exposition "
-        "(buffer ∩ communes). Prototype pédagogique, pas un modèle de submersion."
-    ),
+    title="Observatoire littoral — API",
+    description="Couches GeoJSON et indicateur d'exposition (buffer ∩ communes).",
     version="0.1.0",
 )
 app.add_middleware(
@@ -188,7 +182,7 @@ def exposure_compute(
         "total_area_ha": round(float(summary["area_ha"].sum()), 2) if len(summary) else 0.0,
         "communes": summary.round(2).to_dict(orient="records"),
         "geojson": json.loads(geo.to_json()),
-        "disclaimer": "Calcul à la volée — prototype pédagogique.",
+        "notes": "Calcul à la volée à partir des données brutes.",
     }
 
 

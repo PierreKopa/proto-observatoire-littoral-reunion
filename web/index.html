@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Export QGIS via script Python — La Réunion</title>
+  <meta name="description" content="Export d'une carte QGIS en PNG et JSON, publié automatiquement sur GitHub." />
+  <title>Export QGIS via script Python</title>
   <style>
     :root {
       --ink: #1a2332;
@@ -15,33 +16,31 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      font-family: "Avenir Next", "Segoe UI", Helvetica, sans-serif;
       color: var(--ink);
-      background: linear-gradient(165deg, #e8f1f3 0%, var(--sand) 45%, #efe8dc 100%);
+      background: #f6f4ef;
       min-height: 100vh;
     }
     .wrap {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 1.25rem 1.5rem 2rem;
-    }
-    .eyebrow {
-      margin: 0;
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--sea);
+      padding: 1.5rem 1.5rem 2rem;
     }
     h1 {
-      margin: 0.35rem 0 0.4rem;
-      font-size: clamp(1.4rem, 3vw, 2rem);
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
       font-weight: 600;
-      line-height: 1.15;
+      line-height: 1.2;
+    }
+    .lead {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+      max-width: 40rem;
     }
     .meta {
-      margin: 0 0 1rem;
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      margin: 0 0 0.75rem;
       font-size: 0.85rem;
       color: var(--muted);
     }
@@ -49,7 +48,7 @@
       margin: 0 0 1rem;
       padding: 0.85rem 1rem;
       border: 1px solid var(--line);
-      background: rgba(255,255,255,0.72);
+      background: #fff;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.75rem;
       color: var(--ink);
@@ -61,40 +60,38 @@
       height: auto;
       display: block;
       border: 1px solid var(--line);
-      box-shadow: 0 12px 40px rgba(26, 35, 50, 0.08);
       background: #fff;
     }
     .links {
       margin-top: 0.75rem;
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
       font-size: 0.85rem;
     }
-    .links a {
-      color: var(--sea);
-    }
+    .links a { color: var(--sea); }
     .error {
       padding: 1rem;
       border: 1px solid var(--line);
-      background: rgba(255,255,255,0.72);
+      background: #fff;
       color: var(--muted);
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
       font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <p class="eyebrow">Prototype pédagogique</p>
     <h1>Export QGIS via script Python</h1>
+    <p class="lead">
+      Capture de la vue QGIS courante, export PNG + métadonnées JSON
+      (calques, CRS, échelle, bbox), puis publication sur GitHub.
+    </p>
     <p class="meta" id="meta">Chargement…</p>
-    <img id="qgis-shot" class="shot" alt="Dernier export QGIS — La Réunion" />
+    <img id="qgis-shot" class="shot" alt="Dernier export QGIS" />
     <pre class="meta-json" id="meta-details" hidden></pre>
     <p class="links">
-      <a id="github-link" href="https://github.com/PierreKopa/proto-observatoire-littoral-reunion" target="_blank" rel="noopener">Dépôt GitHub</a>
+      <a id="github-link" href="https://github.com/PierreKopa/proto-observatoire-littoral-reunion" target="_blank" rel="noopener">Dépôt</a>
       ·
-      <a id="raw-link" href="#" target="_blank" rel="noopener">Image PNG</a>
+      <a id="raw-link" href="#" target="_blank" rel="noopener">PNG</a>
       ·
-      <a id="json-link" href="#" target="_blank" rel="noopener">Métadonnées JSON</a>
+      <a id="json-link" href="#" target="_blank" rel="noopener">JSON</a>
     </p>
     <p class="error" id="error" hidden></p>
   </div>
@@ -130,9 +127,9 @@
       if (data && data.map) {
         const visible = (data.layers || []).filter((L) => L.visible).map((L) => L.name);
         meta.textContent =
-          `Dernière mise à jour : ${data.updated_at || "—"} · ` +
-          `CRS ${data.map.crs || "—"} · échelle 1:${data.map.scale || "—"} · ` +
-          `${data.layers_visible_count || 0} couche(s) visible(s)`;
+          `Mis à jour : ${data.updated_at || "—"} · ` +
+          `CRS ${data.map.crs || "—"} · 1:${data.map.scale || "—"} · ` +
+          `${data.layers_visible_count || 0} couche(s)`;
         details.hidden = false;
         details.textContent = [
           `bbox WGS84 : ${(data.map.bbox_wgs84 || []).join(", ")}`,
@@ -141,7 +138,7 @@
           `fichier    : ${data.file || "latest.png"}`,
         ].join("\n");
       } else {
-        meta.textContent = "Dernier export publié depuis QGIS.";
+        meta.textContent = "Dernier export QGIS.";
       }
 
       const url = `${QGIS_IMG}?t=${encodeURIComponent(stamp)}`;
@@ -153,8 +150,7 @@
       img.onerror = () => {
         img.style.display = "none";
         err.hidden = false;
-        err.textContent =
-          "Aucune capture QGIS disponible. Lance export_map_to_github.py depuis QGIS.";
+        err.textContent = "Pas d’export disponible pour le moment.";
       };
       img.src = url;
     }

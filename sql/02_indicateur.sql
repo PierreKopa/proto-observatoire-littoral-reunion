@@ -1,5 +1,5 @@
--- Indicateur simplifié d'exposition côtière (prototype pédagogique)
--- Hypothèse : buffer de 100 m autour du trait de côte ∩ communes = surface potentiellement exposée
+-- Indicateur d'exposition côtière (buffer ∩ communes)
+-- Hypothèse : buffer de 100 m autour du trait de côte ∩ communes = surface exposée
 
 DROP TABLE IF EXISTS indicators.exposure_buffer_100m;
 CREATE TABLE indicators.exposure_buffer_100m AS

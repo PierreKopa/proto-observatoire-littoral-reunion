@@ -219,5 +219,5 @@
     }
   ],
   "script": "qgis/scripts/export_map_to_github.py",
-  "disclaimer": "Métadonnées de capture QGIS (vue canvas). Prototype pédagogique — pas un livrable scientifique."
+  "notes": "Métadonnées de la vue canvas QGIS au moment de l'export."
 }
