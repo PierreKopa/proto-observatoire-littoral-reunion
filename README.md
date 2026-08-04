@@ -52,9 +52,7 @@ python3 scripts/serve_api.py
 L’API expose les couches GeoJSON et recalcule un buffer à la demande
 (amorce d’« infrastructure support au Web mapping »).
 
-## Exposition côtière simplifiée — La Réunion
-
-### Export QGIS via script Python
+## Export QGIS via script Python
 
 Script : [`qgis/scripts/export_map_to_github.py`](qgis/scripts/export_map_to_github.py)
 
