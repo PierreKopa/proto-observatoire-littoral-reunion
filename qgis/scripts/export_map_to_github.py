@@ -83,12 +83,16 @@ def layer_info(layer, visible: bool) -> dict:
         # Relativiser / tronquer pour ne pas exposer le chemin absolu local
         try:
             src_path = Path(source.split("|")[0])
-            if src_path.is_absolute() and REPO_DIR in src_path.parents or src_path == REPO_DIR:
+            if src_path.is_absolute() and (
+                REPO_DIR in src_path.parents or src_path == REPO_DIR
+            ):
                 rel = src_path.relative_to(REPO_DIR)
                 extras = source[len(str(src_path)) :]
                 source = str(rel) + extras
             else:
-                source = src_path.name + (source[len(str(src_path)) :] if "|" in source else "")
+                source = src_path.name + (
+                    source[len(str(src_path)) :] if "|" in source else ""
+                )
         except Exception:
             source = Path(source.split("|")[0]).name
         source = source[:300]
