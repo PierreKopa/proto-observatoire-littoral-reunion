@@ -85,7 +85,7 @@
       "visible": true,
       "type": "Vector",
       "crs": "EPSG:4326",
-      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/communes.geojson|geometrytype=MultiPolygon|uniqueGeometryType=yes",
+      "source": "web/data/communes.geojson|geometrytype=MultiPolygon|uniqueGeometryType=yes",
       "feature_count": 24,
       "geometry": "Polygon",
       "fields": [
@@ -111,7 +111,7 @@
       "visible": true,
       "type": "Vector",
       "crs": "EPSG:4326",
-      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/erosion_negative.geojson",
+      "source": "web/data/erosion_negative.geojson",
       "feature_count": 259,
       "geometry": "Polygon",
       "fields": [
@@ -138,7 +138,7 @@
       "visible": true,
       "type": "Vector",
       "crs": "EPSG:4326",
-      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/exposure_100m.geojson|geometrytype=MultiPolygon|uniqueGeometryType=yes",
+      "source": "web/data/exposure_100m.geojson|geometrytype=MultiPolygon|uniqueGeometryType=yes",
       "feature_count": 19,
       "geometry": "Polygon",
       "fields": [
@@ -167,7 +167,7 @@
       "visible": true,
       "type": "Vector",
       "crs": "EPSG:4326",
-      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/exposure_200m.geojson|geometrytype=MultiPolygon|uniqueGeometryType=yes",
+      "source": "web/data/exposure_200m.geojson|geometrytype=MultiPolygon|uniqueGeometryType=yes",
       "feature_count": 19,
       "geometry": "Polygon",
       "fields": [
@@ -196,7 +196,7 @@
       "visible": false,
       "type": "Vector",
       "crs": "EPSG:4326",
-      "source": "/Volumes/Macintosh HD/Users/pierrekopa/Documents/CV CNRS/proto-observatoire-littoral-reunion/web/data/shoreline.geojson",
+      "source": "web/data/shoreline.geojson",
       "feature_count": 209,
       "geometry": "Line",
       "fields": [

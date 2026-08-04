@@ -78,13 +78,28 @@ def transform_extent(extent, src_crs, dst_crs):
 
 
 def layer_info(layer, visible: bool) -> dict:
+    source = layer.source() if layer.source() else None
+    if source:
+        # Relativiser / tronquer pour ne pas exposer le chemin absolu local
+        try:
+            src_path = Path(source.split("|")[0])
+            if src_path.is_absolute() and REPO_DIR in src_path.parents or src_path == REPO_DIR:
+                rel = src_path.relative_to(REPO_DIR)
+                extras = source[len(str(src_path)) :]
+                source = str(rel) + extras
+            else:
+                source = src_path.name + (source[len(str(src_path)) :] if "|" in source else "")
+        except Exception:
+            source = Path(source.split("|")[0]).name
+        source = source[:300]
+
     info = {
         "id": layer.id(),
         "name": layer.name(),
         "visible": visible,
         "type": layer.type().name if hasattr(layer.type(), "name") else str(layer.type()),
         "crs": layer.crs().authid() if layer.crs().isValid() else None,
-        "source": layer.source()[:300] if layer.source() else None,
+        "source": source,
     }
     # Vecteur
     if hasattr(layer, "featureCount"):
