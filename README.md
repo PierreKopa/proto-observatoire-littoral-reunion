@@ -39,6 +39,35 @@ cd web && python3 -m http.server 8000
 # → http://localhost:8000
 ```
 
+## Mini-service API (Web mapping)
+
+```bash
+python3 scripts/serve_api.py
+# → http://127.0.0.1:8080/          carte
+# → http://127.0.0.1:8080/docs      documentation interactive
+# → http://127.0.0.1:8080/indicator/exposure?buffer_m=100
+# → http://127.0.0.1:8080/indicator/compute?buffer_m=150
+```
+
+L’API expose les couches GeoJSON et recalcule un buffer à la demande
+(amorce d’« infrastructure support au Web mapping »).
+
+## Exposition côtière simplifiée — La Réunion
+
+### Export QGIS via script Python
+
+Script : [`qgis/scripts/export_map_to_github.py`](qgis/scripts/export_map_to_github.py)
+
+Capture la vue QGIS en PNG, met à jour `qgis/exports/latest.png` et pousse sur GitHub.
+
+![Export QGIS](qgis/exports/latest.png)
+
+## Script PyQGIS (calcul buffer dans QGIS)
+
+Avec tes couches chargées dans QGIS, ouvre `qgis/scripts/compute_buffer_from_project.py`
+dans la **console Python** de QGIS : il crée une couche `exposure_100m` à partir
+des couches rivage + communes du projet.
+
 ## Option PostGIS (si Docker installé)
 
 ```bash
@@ -51,12 +80,7 @@ Schéma prévu : `raw.shoreline`, `raw.communes`, `raw.erosion`, `indicators.*`.
 
 ## QGIS
 
-1. Ouvrir QGIS
-2. Ajouter les GeoJSON de `web/data/` **ou** se connecter à PostGIS (`localhost:5433`, db/user/pass `littoral`)
-3. Ajouter éventuellement le WMS/WFS de l’[Observatoire du littoral](https://www.observatoire-littoral-lareunion.re/accueil/ressources-pedagogiques/donnees) :
-   - WFS `https://datacarto.observatoire-littoral-lareunion.fr/wfs`
-   - WMS `https://datacarto.observatoire-littoral-lareunion.fr/wms`
-4. Exporter une carte PNG dans `qgis/exports/`
+Voir `qgis/README.md` (fonds IGN / OSM — le WMS `datacarto…` est hors service DNS).
 
 ## Structure
 

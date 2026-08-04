@@ -109,11 +109,23 @@
       margin-right: 0.35rem;
       vertical-align: middle;
     }
+    .qgis-shot {
+      margin-top: 0.75rem;
+      border: 1px solid var(--line);
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .qgis-link {
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.78rem;
+      color: var(--sea);
+    }
   </style>
 </head>
 <body>
   <header>
-    <p class="eyebrow">Prototype pédagogique · PostGIS / QGIS / Web map</p>
+    <p class="eyebrow">Export QGIS via script Python · Leaflet · API</p>
     <h1>Exposition côtière simplifiée — La Réunion</h1>
     <p class="lead">
       Buffer autour du trait de côte (GéoLittoral) croisé avec les communes :
@@ -138,6 +150,14 @@
         <div><span class="legend-swatch" style="background:#0b6e7a"></span>Trait de côte</div>
         <div><span class="legend-swatch" style="background:#c45c26;opacity:.55"></span>Buffer 100 m ∩ commune</div>
         <div><span class="legend-swatch" style="background:#8b1e3f;opacity:.5"></span>Zones taux négatif</div>
+      </div>
+      <div class="panel">
+        <h2>Export QGIS</h2>
+        <p style="margin:0 0 0.5rem;color:var(--muted);line-height:1.4;">
+          Capture publiée depuis QGIS (<code>export_map_to_github.py</code>).
+        </p>
+        <img id="qgis-shot" class="qgis-shot" alt="Export QGIS — exposition côtière La Réunion" />
+        <a id="qgis-link" class="qgis-link" href="#" target="_blank" rel="noopener">Voir sur GitHub</a>
       </div>
       <p class="disclaimer" id="disclaimer"></p>
     </aside>
@@ -183,6 +203,11 @@
       );
     }
 
+    const QGIS_IMG =
+      "https://raw.githubusercontent.com/PierreKopa/proto-observatoire-littoral-reunion/main/qgis/exports/latest.png";
+    const QGIS_REPO =
+      "https://github.com/PierreKopa/proto-observatoire-littoral-reunion/blob/main/qgis/exports/latest.png";
+
     async function load() {
       const [communes, shoreline, exposure, erosion, stats] = await Promise.all([
         fetch("data/communes.geojson").then((r) => r.json()),
@@ -211,6 +236,15 @@
         <li>Polygones érosion (taux&nbsp;&lt;&nbsp;0) : <strong>${stats.n_erosion_polygons_negative}</strong></li>
       `;
       document.getElementById("disclaimer").textContent = stats.disclaimer;
+
+      const qgisImg = document.getElementById("qgis-shot");
+      const qgisLink = document.getElementById("qgis-link");
+      qgisLink.href = QGIS_REPO;
+      qgisImg.src = `${QGIS_IMG}?t=${stats.updated_at || Date.now()}`;
+      qgisImg.onerror = () => {
+        qgisImg.style.display = "none";
+        qgisLink.textContent = "Aucune capture QGIS publiée pour l’instant.";
+      };
 
       const toggles = [
         ["lyr-communes", "communes"],
